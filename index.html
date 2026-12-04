@@ -1,328 +1,668 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050b14">
-  <title>J.A.R.V.I.S. Voice</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030914">
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<title>J.A.R.V.I.S. // VOICE</title>
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #050b14;
-      color: #d9f4ff;
-      font-family: Arial, sans-serif;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    .panel {
-      width: min(90%, 420px);
-      padding: 32px 24px;
-      text-align: center;
-      border: 1px solid #17618a;
-      border-radius: 18px;
-      background: #091725;
-      box-shadow: 0 0 30px #0876a533;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 65% 25%, #102b49 0%, transparent 48%),
+    radial-gradient(ellipse at center, #081a30 0%, #030914 70%, #01040a 100%);
+  color: #c5eaff;
+  font-family: Arial, sans-serif;
+}
 
-    h1 {
-      color: #50caff;
-      letter-spacing: 4px;
-    }
+.panel {
+  width: min(560px, 100%);
+  padding: 28px 22px;
+  text-align: center;
+  background: linear-gradient(145deg, rgba(6, 25, 45, .86), rgba(2, 10, 22, .95));
+  border: 1px solid rgba(48, 157, 220, .35);
+  border-radius: 14px;
+  box-shadow: 0 0 28px rgba(0, 110, 190, .12);
+}
 
-    #status {
-      min-height: 48px;
-      color: #9dc8dc;
-      margin: 24px 0;
-    }
+.eyebrow {
+  color: #5794b9;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
 
-    button {
-      width: 100%;
-      padding: 16px;
-      margin: 8px 0;
-      border: 1px solid #28a9e8;
-      border-radius: 9px;
-      background: #0c3854;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-    }
+h1 {
+  margin: 10px 0 0;
+  color: #9ceaff;
+  font-size: 17px;
+  font-weight: normal;
+  letter-spacing: 5px;
+  text-shadow: 0 0 12px #168bff;
+}
 
-    button:disabled {
-      opacity: .45;
-      cursor: default;
-    }
+/* MIKROFON-BUTTON */
 
-    #result {
-      margin-top: 20px;
-      color: #fff;
-      overflow-wrap: anywhere;
-    }
-  </style>
+.mic {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  margin: 30px auto 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid rgba(135, 228, 255, .55);
+  background: radial-gradient(circle, #0a3a6e 0%, #071d3a 55%, #030c1a 100%);
+  box-shadow:
+    0 0 25px rgba(34, 182, 255, .45),
+    inset 0 0 25px rgba(22, 155, 255, .35);
+  color: #dffaff;
+  font-size: 54px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .2s ease, box-shadow .3s ease;
+}
+
+.mic:active {
+  transform: scale(.96);
+}
+
+.mic::before,
+.mic::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px solid rgba(115, 215, 255, .3);
+  pointer-events: none;
+}
+
+.mic::after {
+  inset: -28px;
+  border-color: rgba(115, 215, 255, .14);
+}
+
+.mic.listening {
+  box-shadow:
+    0 0 35px rgba(70, 225, 255, .95),
+    0 0 80px rgba(15, 150, 255, .6),
+    inset 0 0 30px rgba(130, 235, 255, .6);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.mic.listening::before {
+  animation: ring 1.4s ease-out infinite;
+}
+
+.mic.listening::after {
+  animation: ring 1.4s ease-out .5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes ring {
+  from { transform: scale(.9); opacity: 1; }
+  to { transform: scale(1.25); opacity: 0; }
+}
+
+.status {
+  min-height: 20px;
+  color: #7bdfff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+
+.status.error {
+  color: #ff9a9a;
+  letter-spacing: .5px;
+  font-size: 13px;
+}
+
+.status.ok {
+  color: #69e8bd;
+}
+
+textarea {
+  width: 100%;
+  min-height: 96px;
+  margin-top: 18px;
+  padding: 13px;
+  resize: vertical;
+  color: #d3efff;
+  background: #071629;
+  border: 1px solid #278bc9;
+  border-radius: 6px;
+  outline: none;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+textarea::placeholder {
+  color: #648eae;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.action-button {
+  flex: 1;
+  padding: 13px 12px;
+  background: rgba(15, 75, 120, .3);
+  border: 1px solid #278bc9;
+  color: #a9e5ff;
+  border-radius: 6px;
+  letter-spacing: 2px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.action-button:disabled {
+  opacity: .5;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: #648eae;
+  font-size: 12px;
+}
+
+.hint {
+  margin-top: 18px;
+  color: #648eae;
+  font-size: 11px;
+  line-height: 1.6;
+}
+</style>
 </head>
 
 <body>
-  <main class="panel">
-    <h1>J.A.R.V.I.S.</h1>
-    <p>VOICE INTERFACE</p>
 
-    <div id="status">SPRACHSYSTEM BEREIT</div>
+<main class="panel">
 
-    <button id="startButton">
-      🎙️ SPRACHEINGABE STARTEN
-    </button>
+  <div class="eyebrow">J.A.R.V.I.S. // EXTERNAL MODULE</div>
+  <h1>VOICE INTERFACE</h1>
 
-    <button id="stopButton" disabled>
-      STOPP
-    </button>
+  <button class="mic" id="micButton" type="button" aria-label="Spracheingabe starten">
+    🎙
+  </button>
 
-    <div id="result"></div>
-  </main>
+  <div class="status" id="status">ZUM SPRECHEN AUF DAS MIKROFON TIPPEN</div>
 
-  <script>
-    "use strict";
+  <textarea
+    id="transcript"
+    placeholder="Hier erscheint dein gesprochener Text. Du kannst ihn auch bearbeiten oder eintippen."
+  ></textarea>
 
-    const GITHUB_ORIGIN =
-      "https://bd5kv5h44d-max.github.io";
+  <div class="buttons">
+    <button class="action-button" id="resetButton" type="button">NEU</button>
+    <button class="action-button" id="sendButton" type="button">SENDEN</button>
+  </div>
 
-    const Recognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
+  <label class="option">
+    <input type="checkbox" id="autoSend" checked>
+    Nach dem Sprechen automatisch senden
+  </label>
 
-    const statusText =
-      document.getElementById("status");
+  <div class="hint" id="hint"></div>
 
-    const resultText =
-      document.getElementById("result");
+</main>
 
-    const startButton =
-      document.getElementById("startButton");
+<script>
 
-    const stopButton =
-      document.getElementById("stopButton");
+// =====================================
+// EINSTELLUNGEN
+// =====================================
 
-    let recognition = null;
-    let sent = false;
-    let manuallyStopped = false;
+// Nur diese Adressen sind als Rücksprung erlaubt
+const ALLOWED_RETURN_PREFIX = "https://script.google.com/";
 
-    function updateStatus(message) {
-      statusText.textContent = message;
+// Nach so vielen Millisekunden Stille wird die Aufnahme beendet
+const SILENCE_TIMEOUT = 2500;
+
+
+// =====================================
+// ELEMENTE
+// =====================================
+
+const micButton = document.getElementById("micButton");
+const statusElement = document.getElementById("status");
+const transcriptElement = document.getElementById("transcript");
+const sendButton = document.getElementById("sendButton");
+const resetButton = document.getElementById("resetButton");
+const autoSendElement = document.getElementById("autoSend");
+const hintElement = document.getElementById("hint");
+
+const Recognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognition = null;
+let isListening = false;
+let hadError = false;
+let alreadySent = false;
+let silenceTimer = null;
+
+
+// =====================================
+// RÜCKSPRUNG-ADRESSE ZU JARVIS
+// =====================================
+
+function getReturnUrl() {
+
+  try {
+
+    const value =
+      new URLSearchParams(window.location.search).get("return") || "";
+
+    if (value.indexOf(ALLOWED_RETURN_PREFIX) === 0) {
+      return value;
     }
 
-    function startRecognition() {
-      if (!Recognition) {
-        updateStatus(
-          "SPRACHERKENNUNG NICHT UNTERSTÜTZT"
-        );
-        return;
-      }
+  } catch (error) {
+    // ignorieren
+  }
 
-      if (recognition) {
-        return;
-      }
+  return "";
 
-      if (!window.opener || window.opener.closed) {
-        updateStatus(
-          "KEINE J.A.R.V.I.S.-VERBINDUNG"
-        );
-        return;
-      }
+}
 
-      sent = false;
-      manuallyStopped = false;
-      resultText.textContent = "";
+const returnUrl = getReturnUrl();
 
-      const currentRecognition = new Recognition();
-      recognition = currentRecognition;
+function hasJarvisWindow() {
 
-      currentRecognition.lang = "de-DE";
-      currentRecognition.continuous = false;
-      currentRecognition.interimResults = false;
-      currentRecognition.maxAlternatives = 1;
+  try {
+    return Boolean(window.opener && !window.opener.closed);
+  } catch (error) {
+    return false;
+  }
 
-      currentRecognition.onstart = function() {
-        updateStatus("ICH HÖRE ZU ...");
-        startButton.disabled = true;
-        stopButton.disabled = false;
-      };
+}
 
-      currentRecognition.onresult = function(event) {
-        if (sent) return;
 
-        if (
-          !event.results ||
-          !event.results.length ||
-          !event.results[0].length
-        ) {
-          updateStatus("KEIN SPRACHTEXT ERKANNT");
-          return;
-        }
+// =====================================
+// ANZEIGE
+// =====================================
 
-        const spoken =
-          String(event.results[0][0].transcript || "").trim();
+function setStatus(text, type) {
 
-        if (!spoken) {
-          updateStatus("KEIN SPRACHTEXT ERKANNT");
-          return;
-        }
+  statusElement.textContent = text;
+  statusElement.className = "status" + (type ? " " + type : "");
 
-        resultText.textContent = spoken;
+}
 
-        if (!window.opener || window.opener.closed) {
-          updateStatus(
-            "J.A.R.V.I.S.-FENSTER NICHT VERFÜGBAR"
-          );
-          return;
-        }
+function setListeningUi(active) {
 
-        try {
-          window.opener.postMessage(
-            {
-              type: "JARVIS_VOICE_RESULT",
-              text: spoken
-            },
-            "*"
-          );
+  isListening = active;
 
-          sent = true;
+  micButton.classList.toggle("listening", active);
 
-          updateStatus(
-            "TEXT AN J.A.R.V.I.S. ÜBERGEBEN"
-          );
+  micButton.setAttribute(
+    "aria-label",
+    active ? "Spracheingabe beenden" : "Spracheingabe starten"
+  );
 
-        } catch (error) {
-          console.error(
-            "ÜBERTRAGUNGSFEHLER:",
-            error
-          );
+}
 
-          updateStatus(
-            "ÜBERTRAGUNG FEHLGESCHLAGEN"
-          );
 
-          alert(
-            "Der erkannte Text konnte nicht an J.A.R.V.I.S. übertragen werden."
-          );
-        }
-      };
+// =====================================
+// EINSTELLUNG "AUTOMATISCH SENDEN" MERKEN
+// =====================================
 
-      currentRecognition.onerror = function(event) {
-        const errorMessage =
-          event.error || "unbekannt";
+try {
 
-        console.error(
-          "J.A.R.V.I.S. Voice Fehler:",
-          errorMessage
-        );
+  const saved = localStorage.getItem("jarvisVoiceAutoSend");
 
-        updateStatus(
-          "SPRACHFEHLER: " + errorMessage
-        );
+  if (saved !== null) {
+    autoSendElement.checked = saved === "1";
+  }
 
-        alert(
-          "Spracherkennungsfehler: " + errorMessage
-        );
-      };
+} catch (error) {
+  // ignorieren
+}
 
-      currentRecognition.onend = function() {
-        if (recognition === currentRecognition) {
-          recognition = null;
-        }
+autoSendElement.addEventListener("change", function() {
 
-        startButton.disabled = false;
-        stopButton.disabled = true;
+  try {
+    localStorage.setItem(
+      "jarvisVoiceAutoSend",
+      autoSendElement.checked ? "1" : "0"
+    );
+  } catch (error) {
+    // ignorieren
+  }
 
-        if (sent) {
-          updateStatus(
-            "TEXT AN J.A.R.V.I.S. ÜBERGEBEN"
-          );
-        } else if (manuallyStopped) {
-          updateStatus(
-            "SPRACHERKENNUNG GESTOPPT"
-          );
-        } else {
-          updateStatus(
-            "SPRACHERKENNUNG BEENDET"
-          );
-        }
-      };
+});
 
-      try {
-        currentRecognition.start();
 
-        updateStatus(
-          "SPRACHERKENNUNG WIRD GESTARTET ..."
-        );
+// =====================================
+// SPRACHERKENNUNG
+// =====================================
 
-      } catch (error) {
-        recognition = null;
+function clearSilenceTimer() {
 
-        startButton.disabled = false;
-        stopButton.disabled = true;
+  if (silenceTimer) {
+    clearTimeout(silenceTimer);
+    silenceTimer = null;
+  }
 
-        updateStatus(
-          "STARTFEHLER: " + error.message
-        );
+}
 
-        console.error(
-          "STARTFEHLER:",
-          error
-        );
+function restartSilenceTimer() {
 
-        alert(
-          "Die Spracherkennung konnte nicht gestartet werden: " +
-          error.message
-        );
-      }
+  clearSilenceTimer();
+
+  silenceTimer = setTimeout(function() {
+
+    if (recognition && isListening) {
+      recognition.stop();
     }
 
-    function stopRecognition() {
-      if (!recognition) return;
+  }, SILENCE_TIMEOUT);
 
-      manuallyStopped = true;
+}
 
-      try {
-        recognition.stop();
-        updateStatus(
-          "SPRACHERKENNUNG WIRD GESTOPPT ..."
-        );
-      } catch (error) {
-        console.error(
-          "STOPPFEHLER:",
-          error
-        );
-      }
-    }
+function startListening() {
 
-    startButton.addEventListener(
-      "click",
-      startRecognition
+  if (!Recognition) {
+
+    setStatus(
+      "Dieser Browser unterstützt keine Spracherkennung. Tippe ins Textfeld und nutze das Mikrofon der Tastatur.",
+      "error"
     );
 
-    stopButton.addEventListener(
-      "click",
-      stopRecognition
+    return;
+
+  }
+
+  if (isListening && recognition) {
+    recognition.stop();
+    return;
+  }
+
+  hadError = false;
+  alreadySent = false;
+  transcriptElement.value = "";
+
+  recognition = new Recognition();
+
+  recognition.lang = "de-DE";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = function() {
+
+    setListeningUi(true);
+    setStatus("ICH HÖRE ZU ...");
+    restartSilenceTimer();
+
+  };
+
+  recognition.onresult = function(event) {
+
+    // Gesamten Text immer neu zusammensetzen
+    // (zuverlässiger in Safari)
+    let text = "";
+
+    for (let i = 0; i < event.results.length; i++) {
+      text += event.results[i][0].transcript;
+    }
+
+    transcriptElement.value = text.trim();
+
+    restartSilenceTimer();
+
+  };
+
+  recognition.onerror = function(event) {
+
+    hadError = true;
+
+    const messages = {
+      "not-allowed":
+        "Mikrofon nicht erlaubt. Erlaube das Mikrofon für diese Website (Safari: aA-Symbol → Website-Einstellungen) und prüfe, ob die Diktierfunktion eingeschaltet ist (Einstellungen → Allgemein → Tastatur).",
+      "service-not-allowed":
+        "Spracherkennung nicht erlaubt. Schalte die Diktierfunktion ein: Einstellungen → Allgemein → Tastatur → Diktierfunktion.",
+      "no-speech":
+        "Ich habe nichts gehört. Tippe erneut auf das Mikrofon.",
+      "audio-capture":
+        "Kein Mikrofon gefunden.",
+      "network":
+        "Keine Verbindung zum Spracherkennungsdienst. Prüfe dein Internet.",
+      "aborted":
+        "Aufnahme abgebrochen."
+    };
+
+    setStatus(
+      messages[event.error] || ("Fehler bei der Spracherkennung: " + event.error),
+      "error"
     );
 
-    if (!Recognition) {
-      updateStatus(
-        "SPRACHERKENNUNG NICHT UNTERSTÜTZT"
-      );
+  };
 
-      startButton.disabled = true;
+  recognition.onend = function() {
+
+    clearSilenceTimer();
+    setListeningUi(false);
+
+    const text = transcriptElement.value.trim();
+
+    if (!text) {
+
+      if (!hadError) {
+        setStatus("ZUM SPRECHEN AUF DAS MIKROFON TIPPEN");
+      }
+
+      return;
+
+    }
+
+    if (autoSendElement.checked) {
+
+      sendToJarvis(text);
+
     } else {
-      updateStatus(
-        "SPRACHSYSTEM BEREIT"
-      );
+
+      setStatus("TEXT PRÜFEN UND AUF SENDEN TIPPEN", "ok");
+
     }
-  </script>
+
+  };
+
+  try {
+
+    recognition.start();
+
+  } catch (error) {
+
+    setListeningUi(false);
+
+    setStatus(
+      "Spracherkennung konnte nicht gestartet werden: " + error.message,
+      "error"
+    );
+
+  }
+
+}
+
+
+// =====================================
+// AN JARVIS SENDEN
+// =====================================
+
+function sendToJarvis(textValue) {
+
+  const text = String(textValue || "").trim();
+
+  if (!text) {
+    setStatus("Es gibt noch keinen Text zum Senden.", "error");
+    return;
+  }
+
+  if (alreadySent) return;
+
+  // Weg 1: Direkt an den geöffneten JARVIS-Tab schicken
+  if (hasJarvisWindow()) {
+
+    try {
+
+      // "*" ist nötig, weil JARVIS in einem Google-Rahmen mit
+      // wechselnder Adresse läuft. JARVIS prüft selbst, dass die
+      // Nachricht von dieser GitHub-Seite kommt.
+      window.opener.postMessage(
+        {
+          type: "JARVIS_VOICE_RESULT",
+          text: text
+        },
+        "*"
+      );
+
+      alreadySent = true;
+
+      setStatus("GESENDET – ZURÜCK ZU J.A.R.V.I.S. ...", "ok");
+
+      setTimeout(function() {
+
+        window.close();
+
+        // Falls Safari den Tab nicht schließen darf
+        setTimeout(function() {
+
+          setStatus(
+            "Gesendet. Wechsle jetzt zurück zum JARVIS-Tab.",
+            "ok"
+          );
+
+        }, 500);
+
+      }, 400);
+
+      return;
+
+    } catch (error) {
+
+      console.error("Direktes Senden fehlgeschlagen:", error);
+
+    }
+
+  }
+
+  // Weg 2 (Notfall): JARVIS mit dem Text in der Adresse öffnen
+  if (returnUrl) {
+
+    alreadySent = true;
+
+    setStatus("ÖFFNE J.A.R.V.I.S. ...", "ok");
+
+    const separator = returnUrl.indexOf("?") === -1 ? "?" : "&";
+
+    window.location.href =
+      returnUrl +
+      separator +
+      "voice=" + encodeURIComponent(text) +
+      "&vid=" + Date.now();
+
+    return;
+
+  }
+
+  setStatus(
+    "Keine Verbindung zu JARVIS. Öffne diese Seite bitte über den VOICE-Button in JARVIS.",
+    "error"
+  );
+
+}
+
+
+// =====================================
+// BUTTONS
+// =====================================
+
+micButton.addEventListener("click", startListening);
+
+sendButton.addEventListener("click", function() {
+
+  alreadySent = false;
+  sendToJarvis(transcriptElement.value);
+
+});
+
+resetButton.addEventListener("click", function() {
+
+  if (recognition && isListening) {
+    recognition.abort();
+  }
+
+  alreadySent = false;
+  hadError = false;
+  transcriptElement.value = "";
+
+  setStatus("ZUM SPRECHEN AUF DAS MIKROFON TIPPEN");
+
+});
+
+transcriptElement.addEventListener("input", function() {
+
+  alreadySent = false;
+
+});
+
+
+// =====================================
+// START
+// =====================================
+
+if (!Recognition) {
+
+  setStatus(
+    "Spracherkennung in diesem Browser nicht verfügbar. Tippe ins Textfeld und nutze das Mikrofon der Tastatur.",
+    "error"
+  );
+
+}
+
+if (hasJarvisWindow()) {
+
+  hintElement.textContent = "Verbunden mit J.A.R.V.I.S.";
+
+} else if (returnUrl) {
+
+  hintElement.textContent =
+    "Kein direkter Kontakt zu J.A.R.V.I.S. Nach dem Senden wird J.A.R.V.I.S. neu geöffnet.";
+
+} else {
+
+  hintElement.textContent =
+    "Diese Seite bitte über den VOICE-Button in J.A.R.V.I.S. öffnen.";
+
+}
+
+</script>
+
 </body>
 </html>
