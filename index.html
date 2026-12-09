@@ -3,13 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#030914">
+<meta name="theme-color" content="#010409">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 
 <title>J.A.R.V.I.S. // VOICE</title>
 
 <style>
+/* =====================================================================
+   J.A.R.V.I.S. 4.0 – SPRACHMODUL (GitHub Pages)
+   Gleiches Design wie J.A.R.V.I.S. 4.0
+===================================================================== */
+
+:root {
+  --void: #010409;
+  --arc: #2FB8FF;
+  --cyan: #6FE3FF;
+  --ice: #D8F7FF;
+  --white: #EAFBFF;
+  --muted: #7FA9C4;
+  --soft: #9FC6DD;
+  --gold: #FFB547;
+  --alert: #FF7A5C;
+  --ok: #5BF0B8;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --display: Rajdhani, "Helvetica Neue", Arial, sans-serif;
+  --body: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
 * {
   box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
 }
 
 body {
@@ -19,211 +49,389 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background:
-    radial-gradient(ellipse at 65% 25%, #102b49 0%, transparent 48%),
-    radial-gradient(ellipse at center, #081a30 0%, #030914 70%, #01040a 100%);
-  color: #c5eaff;
-  font-family: Arial, sans-serif;
-}
-
-.panel {
-  width: min(560px, 100%);
-  padding: 28px 22px;
-  text-align: center;
-  background: linear-gradient(145deg, rgba(6, 25, 45, .86), rgba(2, 10, 22, .95));
-  border: 1px solid rgba(48, 157, 220, .35);
-  border-radius: 14px;
-  box-shadow: 0 0 28px rgba(0, 110, 190, .12);
-}
-
-.eyebrow {
-  color: #5794b9;
-  font-size: 10px;
-  letter-spacing: 3px;
-}
-
-h1 {
-  margin: 10px 0 0;
-  color: #9ceaff;
-  font-size: 17px;
-  font-weight: normal;
-  letter-spacing: 5px;
-  text-shadow: 0 0 12px #168bff;
-}
-
-/* MIKROFON-BUTTON */
-
-.mic {
-  position: relative;
-  width: 170px;
-  height: 170px;
-  margin: 30px auto 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 2px solid rgba(135, 228, 255, .55);
-  background: radial-gradient(circle, #0a3a6e 0%, #071d3a 55%, #030c1a 100%);
-  box-shadow:
-    0 0 25px rgba(34, 182, 255, .45),
-    inset 0 0 25px rgba(22, 155, 255, .35);
-  color: #dffaff;
-  font-size: 54px;
-  cursor: pointer;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse 50% 46% at 50% 40%, #0B2A4D 0%, #030B16 60%, #010409 100%);
+  color: #CFEFFF;
+  font-family: var(--body);
+  overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
-  transition: transform .2s ease, box-shadow .3s ease;
 }
 
-.mic:active {
-  transform: scale(.96);
-}
-
-.mic::before,
-.mic::after {
-  content: "";
-  position: absolute;
-  inset: -14px;
-  border-radius: 50%;
-  border: 1px solid rgba(115, 215, 255, .3);
+/* Perspektivischer Gitterboden wie in J.A.R.V.I.S. */
+.floor {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: -40px;
+  height: 280px;
+  perspective: 420px;
   pointer-events: none;
 }
 
-.mic::after {
-  inset: -28px;
-  border-color: rgba(115, 215, 255, .14);
+.floor > div {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(68deg);
+  transform-origin: 50% 100%;
+  background-image:
+    linear-gradient(rgba(47, 184, 255, .14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 184, 255, .14) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask: linear-gradient(0deg, #000 10%, transparent 85%);
+  mask: linear-gradient(0deg, #000 10%, transparent 85%);
+}
+
+.panel {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .24em;
+  color: var(--muted);
+}
+
+h1 {
+  margin: -6px 0 6px;
+  padding-left: .5em;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: .5em;
+  color: var(--white);
+}
+
+/* ---------- MIKROFON ALS REAKTOR ---------- */
+
+.mic {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin: 6px 0 4px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(47, 184, 255, .22) 0%, rgba(2, 12, 24, .9) 62%);
+  color: var(--ice);
+  cursor: pointer;
+  box-shadow: 0 0 40px rgba(47, 184, 255, .2), inset 0 0 30px rgba(47, 184, 255, .15);
+  transition: box-shadow .4s ease, transform .2s ease;
+}
+
+.mic:active {
+  transform: scale(.97);
+}
+
+.mic svg.rings {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--cyan);
+  transform-origin: 98px 98px;
+}
+
+.ring.outer {
+  stroke-width: 1;
+  opacity: .45;
+}
+
+.ring.ticks {
+  stroke-width: 6;
+  stroke-dasharray: 1.4 6;
+  opacity: .35;
+  animation: spin 18s linear infinite;
+}
+
+.ring.dash {
+  stroke-width: 2;
+  stroke-dasharray: 40 22;
+  opacity: .7;
+  animation: spin 9s linear infinite reverse;
+}
+
+.mic .icon {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  stroke: var(--white);
+  filter: drop-shadow(0 0 8px rgba(111, 227, 255, .8));
 }
 
 .mic.listening {
-  box-shadow:
-    0 0 35px rgba(70, 225, 255, .95),
-    0 0 80px rgba(15, 150, 255, .6),
-    inset 0 0 30px rgba(130, 235, 255, .6);
-  animation: pulse 1.2s ease-in-out infinite;
+  box-shadow: 0 0 70px rgba(255, 181, 71, .35), inset 0 0 40px rgba(255, 181, 71, .2);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 181, 71, .25) 0%, rgba(2, 12, 24, .9) 62%);
 }
 
-.mic.listening::before {
-  animation: ring 1.4s ease-out infinite;
+.mic.listening .ring {
+  stroke: var(--gold);
+}
+
+.mic.listening .ring.ticks { animation-duration: 4s; opacity: .6; }
+.mic.listening .ring.dash { animation-duration: 2s; }
+
+.mic.listening .icon {
+  stroke: #FFF4E0;
+  filter: drop-shadow(0 0 10px rgba(255, 181, 71, .9));
+}
+
+/* Pegel-Wellen beim Zuhören */
+.mic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  opacity: 0;
 }
 
 .mic.listening::after {
-  animation: ring 1.4s ease-out .5s infinite;
+  animation: pulse 1.6s ease-out infinite;
 }
 
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
-@keyframes ring {
-  from { transform: scale(.9); opacity: 1; }
-  to { transform: scale(1.25); opacity: 0; }
-}
+/* ---------- STATUS ---------- */
 
 .status {
   min-height: 20px;
-  color: #7bdfff;
+  max-width: 100%;
+  font-family: var(--mono);
   font-size: 11px;
-  letter-spacing: 2px;
   line-height: 1.6;
+  letter-spacing: .18em;
+  text-align: center;
+  color: var(--soft);
+  text-transform: uppercase;
 }
 
+.status.listening { color: var(--gold); }
+.status.ok { color: var(--ok); }
+
 .status.error {
-  color: #ff9a9a;
-  letter-spacing: .5px;
+  color: #FFD9CF;
+  letter-spacing: .04em;
+  text-transform: none;
+  font-family: var(--body);
   font-size: 13px;
 }
 
-.status.ok {
-  color: #69e8bd;
-}
+/* ---------- TEXTFELD ---------- */
 
 textarea {
   width: 100%;
-  min-height: 96px;
-  margin-top: 18px;
-  padding: 13px;
+  min-height: 130px;
+  padding: 14px 16px;
+  border: 1px solid rgba(111, 227, 255, .35);
+  border-radius: 0;
+  background: rgba(2, 12, 24, .85);
+  color: var(--white);
+  font: 16px/1.5 var(--body);
   resize: vertical;
-  color: #d3efff;
-  background: #071629;
-  border: 1px solid #278bc9;
-  border-radius: 6px;
   outline: none;
-  font-family: inherit;
-  font-size: 16px;
-  line-height: 1.5;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px);
+  box-shadow: 0 0 24px rgba(47, 184, 255, .08);
+}
+
+textarea:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 28px rgba(47, 184, 255, .2);
 }
 
 textarea::placeholder {
-  color: #648eae;
+  color: rgba(127, 169, 196, .75);
 }
 
+/* ---------- KNÖPFE ---------- */
+
 .buttons {
-  display: flex;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
   gap: 10px;
-  margin-top: 12px;
 }
 
 .action-button {
-  flex: 1;
-  padding: 13px 12px;
-  background: rgba(15, 75, 120, .3);
-  border: 1px solid #278bc9;
-  color: #a9e5ff;
-  border-radius: 6px;
-  letter-spacing: 2px;
-  font-size: 12px;
+  height: 48px;
+  border: 1px solid rgba(111, 227, 255, .4);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ice);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: .22em;
   cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, color .2s ease;
+}
+
+.action-button:hover {
+  border-color: var(--cyan);
+  background: rgba(47, 184, 255, .08);
+}
+
+.action-button.primary {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: #021019;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px);
+}
+
+.action-button.primary:hover {
+  background: #A8F1FF;
 }
 
 .action-button:disabled {
-  opacity: .5;
+  opacity: .45;
+  cursor: default;
 }
+
+/* ---------- OPTION ---------- */
 
 .option {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
-  color: #648eae;
-  font-size: 12px;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 1px solid rgba(111, 227, 255, .35);
+  background: rgba(2, 10, 20, .8);
+  transition: .25s;
+}
+
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  background: var(--muted);
+  transition: left .25s var(--ease), background .25s;
+}
+
+.option input:checked + .toggle {
+  border-color: var(--cyan);
+  background: rgba(47, 184, 255, .15);
+}
+
+.option input:checked + .toggle::after {
+  left: 23px;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+.option input:focus-visible + .toggle {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
 }
 
 .hint {
-  margin-top: 18px;
-  color: #648eae;
-  font-size: 11px;
-  line-height: 1.6;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-align: center;
+  color: var(--muted);
+}
+
+.hint.connected::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+  vertical-align: 1px;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: .7; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring.ticks,
+  .ring.dash,
+  .mic.listening::after {
+    animation: none;
+  }
 }
 </style>
 </head>
 
 <body>
 
+<div class="floor" aria-hidden="true"><div></div></div>
+
 <main class="panel">
 
-  <div class="eyebrow">J.A.R.V.I.S. // EXTERNAL MODULE</div>
+  <div class="eyebrow">J.A.R.V.I.S. 4.0 // EXTERNES MODUL</div>
   <h1>VOICE INTERFACE</h1>
 
   <button class="mic" id="micButton" type="button" aria-label="Spracheingabe starten">
-    🎙
+    <svg class="rings" viewBox="0 0 196 196" aria-hidden="true">
+      <circle class="ring outer" cx="98" cy="98" r="96"></circle>
+      <circle class="ring ticks" cx="98" cy="98" r="88"></circle>
+      <circle class="ring dash" cx="98" cy="98" r="78"></circle>
+    </svg>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path>
+    </svg>
   </button>
 
-  <div class="status" id="status">ZUM SPRECHEN AUF DAS MIKROFON TIPPEN</div>
+  <div class="status" id="status" aria-live="polite">Zum Sprechen auf das Mikrofon tippen</div>
 
   <textarea
     id="transcript"
     placeholder="Hier erscheint dein gesprochener Text. Du kannst ihn auch bearbeiten oder eintippen."
+    enterkeyhint="send"
   ></textarea>
 
   <div class="buttons">
     <button class="action-button" id="resetButton" type="button">NEU</button>
-    <button class="action-button" id="sendButton" type="button">SENDEN</button>
+    <button class="action-button primary" id="sendButton" type="button">SENDEN</button>
   </div>
 
   <label class="option">
     <input type="checkbox" id="autoSend" checked>
+    <span class="toggle" aria-hidden="true"></span>
     Nach dem Sprechen automatisch senden
   </label>
 
@@ -265,6 +473,11 @@ let isListening = false;
 let hadError = false;
 let alreadySent = false;
 let silenceTimer = null;
+
+// Wird gerade bewusst abgebrochen ("NEU")? Dann keine Fehlermeldung
+let resetting = false;
+
+const IDLE_TEXT = "Zum Sprechen auf das Mikrofon tippen";
 
 
 // =====================================
@@ -398,6 +611,7 @@ function startListening() {
 
   }
 
+  // Zweites Tippen beendet die Aufnahme
   if (isListening && recognition) {
     recognition.stop();
     return;
@@ -405,6 +619,7 @@ function startListening() {
 
   hadError = false;
   alreadySent = false;
+  resetting = false;
   transcriptElement.value = "";
 
   recognition = new Recognition();
@@ -417,15 +632,14 @@ function startListening() {
   recognition.onstart = function() {
 
     setListeningUi(true);
-    setStatus("ICH HÖRE ZU ...");
+    setStatus("Ich höre zu …", "listening");
     restartSilenceTimer();
 
   };
 
   recognition.onresult = function(event) {
 
-    // Gesamten Text immer neu zusammensetzen
-    // (zuverlässiger in Safari)
+    // Gesamten Text immer neu zusammensetzen (zuverlässiger in Safari)
     let text = "";
 
     for (let i = 0; i < event.results.length; i++) {
@@ -439,6 +653,11 @@ function startListening() {
   };
 
   recognition.onerror = function(event) {
+
+    // Abbruch durch "NEU" ist kein Fehler
+    if (resetting && event.error === "aborted") {
+      return;
+    }
 
     hadError = true;
 
@@ -469,12 +688,18 @@ function startListening() {
     clearSilenceTimer();
     setListeningUi(false);
 
+    if (resetting) {
+      resetting = false;
+      setStatus(IDLE_TEXT);
+      return;
+    }
+
     const text = transcriptElement.value.trim();
 
     if (!text) {
 
       if (!hadError) {
-        setStatus("ZUM SPRECHEN AUF DAS MIKROFON TIPPEN");
+        setStatus(IDLE_TEXT);
       }
 
       return;
@@ -487,7 +712,7 @@ function startListening() {
 
     } else {
 
-      setStatus("TEXT PRÜFEN UND AUF SENDEN TIPPEN", "ok");
+      setStatus("Text prüfen und auf Senden tippen", "ok");
 
     }
 
@@ -544,7 +769,7 @@ function sendToJarvis(textValue) {
 
       alreadySent = true;
 
-      setStatus("GESENDET – ZURÜCK ZU J.A.R.V.I.S. ...", "ok");
+      setStatus("Gesendet – zurück zu J.A.R.V.I.S. …", "ok");
 
       setTimeout(function() {
 
@@ -552,12 +777,7 @@ function sendToJarvis(textValue) {
 
         // Falls Safari den Tab nicht schließen darf
         setTimeout(function() {
-
-          setStatus(
-            "Gesendet. Wechsle jetzt zurück zum JARVIS-Tab.",
-            "ok"
-          );
-
+          setStatus("Gesendet. Wechsle jetzt zurück zum J.A.R.V.I.S.-Tab.", "ok");
         }, 500);
 
       }, 400);
@@ -577,14 +797,14 @@ function sendToJarvis(textValue) {
 
     alreadySent = true;
 
-    setStatus("ÖFFNE J.A.R.V.I.S. ...", "ok");
+    setStatus("Öffne J.A.R.V.I.S. …", "ok");
 
     const separator = returnUrl.indexOf("?") === -1 ? "?" : "&";
 
     window.location.href =
       returnUrl +
       separator +
-      "voice=" + encodeURIComponent(text) +
+      "voice=" + encodeURIComponent(text.slice(0, 1800)) +
       "&vid=" + Date.now();
 
     return;
@@ -592,7 +812,7 @@ function sendToJarvis(textValue) {
   }
 
   setStatus(
-    "Keine Verbindung zu JARVIS. Öffne diese Seite bitte über den VOICE-Button in JARVIS.",
+    "Keine Verbindung zu J.A.R.V.I.S. Öffne diese Seite bitte über das Mikrofon in J.A.R.V.I.S.",
     "error"
   );
 
@@ -614,21 +834,35 @@ sendButton.addEventListener("click", function() {
 
 resetButton.addEventListener("click", function() {
 
-  if (recognition && isListening) {
-    recognition.abort();
-  }
-
   alreadySent = false;
   hadError = false;
   transcriptElement.value = "";
 
-  setStatus("ZUM SPRECHEN AUF DAS MIKROFON TIPPEN");
+  if (recognition && isListening) {
+    // onerror/onend setzen danach die Anzeige zurück
+    resetting = true;
+    recognition.abort();
+    return;
+  }
+
+  setStatus(IDLE_TEXT);
 
 });
 
 transcriptElement.addEventListener("input", function() {
 
   alreadySent = false;
+
+});
+
+// Strg/Cmd + Enter sendet (iPad mit Tastatur)
+transcriptElement.addEventListener("keydown", function(event) {
+
+  if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+    event.preventDefault();
+    alreadySent = false;
+    sendToJarvis(transcriptElement.value);
+  }
 
 });
 
@@ -648,17 +882,18 @@ if (!Recognition) {
 
 if (hasJarvisWindow()) {
 
-  hintElement.textContent = "Verbunden mit J.A.R.V.I.S.";
+  hintElement.textContent = "VERBUNDEN MIT J.A.R.V.I.S.";
+  hintElement.classList.add("connected");
 
 } else if (returnUrl) {
 
   hintElement.textContent =
-    "Kein direkter Kontakt zu J.A.R.V.I.S. Nach dem Senden wird J.A.R.V.I.S. neu geöffnet.";
+    "Kein direkter Kontakt – nach dem Senden öffnet sich J.A.R.V.I.S. neu.";
 
 } else {
 
   hintElement.textContent =
-    "Diese Seite bitte über den VOICE-Button in J.A.R.V.I.S. öffnen.";
+    "Bitte über das Mikrofon in J.A.R.V.I.S. öffnen.";
 
 }
 
