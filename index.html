@@ -473,6 +473,10 @@ button:focus-visible {
 // Nur diese Adressen sind als Rücksprung erlaubt
 const ALLOWED_RETURN_PREFIX = "https://script.google.com/";
 
+// Nur echte Web-App-Adressen (privat oder Schul-/Firmenkonto) als Rücksprung
+const ALLOWED_RETURN_PATTERN =
+  /^https:\/\/script\.google\.com\/(?:macros|a\/macros\/[^\/?#]+)\/s\/[A-Za-z0-9_-]+\/(?:exec|dev)(?:[?#]|$)/;
+
 // Nach so vielen Millisekunden Stille wird die Aufnahme beendet
 const SILENCE_TIMEOUT = 2500;
 
@@ -516,6 +520,17 @@ try {
 let autostartPending = false;
 let autostartWatch = null;
 
+// Schlüssel von J.A.R.V.I.S.: Er geht beim Notweg mit zurück, damit
+// J.A.R.V.I.S. echte Spracheingaben von präparierten Links unterscheidet
+let VOICE_KEY = "";
+
+try {
+  const key = new URLSearchParams(window.location.search).get("key") || "";
+  if (/^[a-z0-9]{16,40}$/.test(key)) VOICE_KEY = key;
+} catch (error) {
+  VOICE_KEY = "";
+}
+
 const TAP_HINT =
   "Tippe auf das Mikrofon, um zu sprechen. Fragt Safari nach dem Mikrofon, tippe auf „Erlauben“.";
 
@@ -533,7 +548,7 @@ function getReturnUrl() {
     const value =
       new URLSearchParams(window.location.search).get("return") || "";
 
-    if (value.indexOf(ALLOWED_RETURN_PREFIX) === 0) {
+    if (value.indexOf(ALLOWED_RETURN_PREFIX) === 0 && ALLOWED_RETURN_PATTERN.test(value)) {
       return value;
     }
 
@@ -915,7 +930,7 @@ function sendToJarvis(textValue) {
       returnUrl +
       separator +
       "voice=" + encodeURIComponent(text.slice(0, 1800)) +
-      "&vid=" + Date.now();
+      "&vid=" + (VOICE_KEY ? VOICE_KEY + "-" : "") + Date.now();
 
     return;
 
