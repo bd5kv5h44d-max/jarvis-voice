@@ -392,6 +392,31 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* ---------- SIRI-KURZBEFEHL: MIKROFON WARTET AUF EIN TIPPEN ---------- */
+
+.mic.attention {
+  box-shadow: 0 0 64px rgba(111, 227, 255, .42), inset 0 0 36px rgba(111, 227, 255, .22);
+}
+
+.mic.attention::after {
+  border-color: var(--cyan);
+  animation: pulse 1.4s ease-out infinite;
+}
+
+.status.hint {
+  color: var(--ice);
+  letter-spacing: .04em;
+  text-transform: none;
+  font-family: var(--body);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic.attention::after {
+    animation: none;
+  }
+}
 </style>
 </head>
 
@@ -477,6 +502,23 @@ let silenceTimer = null;
 // Wird gerade bewusst abgebrochen ("NEU")? Dann keine Fehlermeldung
 let resetting = false;
 
+// Start über den Siri-Kurzbefehl: J.A.R.V.I.S. öffnet diese Seite mit
+// ?autostart=1. Dann wird die Erkennung sofort versucht. Verlangt
+// Safari dafür ein Tippen, erscheint ein verständlicher Hinweis.
+let AUTOSTART = false;
+
+try {
+  AUTOSTART = new URLSearchParams(window.location.search).get("autostart") === "1";
+} catch (error) {
+  AUTOSTART = false;
+}
+
+let autostartPending = false;
+let autostartWatch = null;
+
+const TAP_HINT =
+  "Tippe auf das Mikrofon, um zu sprechen. Fragt Safari nach dem Mikrofon, tippe auf „Erlauben“.";
+
 const IDLE_TEXT = "Zum Sprechen auf das Mikrofon tippen";
 
 
@@ -540,6 +582,17 @@ function setListeningUi(active) {
 
 }
 
+// Kurzbefehl: Safari will ein Tippen – Mikrofon hervorheben
+function showTapHint() {
+
+  clearTimeout(autostartWatch);
+
+  micButton.classList.add("attention");
+
+  setStatus(TAP_HINT, "hint");
+
+}
+
 
 // =====================================
 // EINSTELLUNG "AUTOMATISCH SENDEN" MERKEN
@@ -600,6 +653,13 @@ function restartSilenceTimer() {
 
 function startListening() {
 
+  // Automatischer Versuch (Kurzbefehl) oder echtes Tippen?
+  const autoAttempt = autostartPending;
+
+  autostartPending = false;
+  clearTimeout(autostartWatch);
+  micButton.classList.remove("attention");
+
   if (!Recognition) {
 
     setStatus(
@@ -622,6 +682,22 @@ function startListening() {
   resetting = false;
   transcriptElement.value = "";
 
+  // Ein noch nicht gestarteter Versuch (z. B. Autostart) wird
+  // verworfen, damit sich zwei Erkennungen nicht stören
+  if (recognition && !isListening) {
+
+    try {
+      recognition.onstart = null;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      recognition.abort();
+    } catch (error) {
+      // ignorieren
+    }
+
+  }
+
   recognition = new Recognition();
 
   recognition.lang = "de-DE";
@@ -630,6 +706,9 @@ function startListening() {
   recognition.maxAlternatives = 1;
 
   recognition.onstart = function() {
+
+    clearTimeout(autostartWatch);
+    micButton.classList.remove("attention");
 
     setListeningUi(true);
     setStatus("Ich höre zu …", "listening");
@@ -660,6 +739,18 @@ function startListening() {
     }
 
     hadError = true;
+
+    // Automatischer Start ohne Tippen abgelehnt: Tipp-Hinweis statt
+    // Fehlermeldung. Beim echten Tippen gelten die Meldungen unten.
+    if (
+      autoAttempt &&
+      (event.error === "not-allowed" ||
+       event.error === "service-not-allowed" ||
+       event.error === "aborted")
+    ) {
+      showTapHint();
+      return;
+    }
 
     const messages = {
       "not-allowed":
@@ -722,9 +813,28 @@ function startListening() {
 
     recognition.start();
 
+    // Startet nichts (Safari wartet auf ein Tippen), Hinweis zeigen
+    if (autoAttempt) {
+
+      autostartWatch = setTimeout(function() {
+
+        if (!isListening) {
+          micButton.classList.add("attention");
+          setStatus(TAP_HINT, "hint");
+        }
+
+      }, 4000);
+
+    }
+
   } catch (error) {
 
     setListeningUi(false);
+
+    if (autoAttempt) {
+      showTapHint();
+      return;
+    }
 
     setStatus(
       "Spracherkennung konnte nicht gestartet werden: " + error.message,
@@ -894,6 +1004,24 @@ if (hasJarvisWindow()) {
 
   hintElement.textContent =
     "Bitte über das Mikrofon in J.A.R.V.I.S. öffnen.";
+
+}
+
+// Siri-Kurzbefehl: Erkennung automatisch versuchen
+if (AUTOSTART && Recognition) {
+
+  setStatus("Starte Spracherkennung …", "listening");
+
+  setTimeout(function() {
+
+    // Inzwischen schon selbst getippt? Dann nichts doppelt starten
+    if (recognition || alreadySent) return;
+
+    autostartPending = true;
+
+    startListening();
+
+  }, 400);
 
 }
 
